@@ -1,0 +1,2 @@
+export type ClickOutcome="pending"|"single"|"double";
+export class ClickCoordinator { private last=0; constructor(private readonly windowMs=240){} register(now=Date.now()):ClickOutcome{if(now-this.last<=this.windowMs){this.last=0;return"double";}this.last=now;return"pending";}flush(now=Date.now()):ClickOutcome{if(this.last&&now-this.last>=this.windowMs){this.last=0;return"single";}return"pending";} }

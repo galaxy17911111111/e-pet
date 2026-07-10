@@ -1,0 +1,25 @@
+import { describe,expect,it } from "vitest";
+import { clamp,applyOfflineDecay,recoverSpirit,spendSpirit } from "../../src/pet-core/model/stats";
+import { DEFAULT_STATS } from "../../src/pet-core/model/defaults";
+import { canTransition } from "../../src/pet-core/machine/states";
+import { EventQueue } from "../../src/pet-core/machine/eventQueue";
+import { DialogueSelector } from "../../src/pet-core/dialogue/dialogue";
+import { isCooldownReady,setCooldown } from "../../src/pet-core/behavior/cooldown";
+import { activateHeixiu } from "../../src/pet-core/abilities/abilities";
+import { ClickCoordinator } from "../../src/pet-core/behavior/clickCoordinator";
+import { resolveAnimation } from "../../src/renderer/pet/animationManifest";
+describe("pet core",()=>{
+  it("clamps every numeric boundary",()=>{expect(clamp(-1)).toBe(0);expect(clamp(101)).toBe(100);expect(clamp(42)).toBe(42);});
+  it("allows legal completion and blocks lower-priority interruption",()=>{expect(canTransition("blink","idle")).toBe(true);expect(canTransition("error_observe","blink")).toBe(false);});
+  it("allows high priority interruption",()=>expect(canTransition("idle","dragged")).toBe(true));
+  it("queues lower-priority events behind higher priority events",()=>{const q=new EventQueue();q.push({type:"file_saved"},1000);q.push({type:"test_failed"},2000);expect(q.shift()?.type).toBe("test_failed");});
+  it("throttles duplicate events",()=>{const q=new EventQueue();expect(q.push({type:"file_saved"},1000)).toBe(true);expect(q.push({type:"file_saved"},1200)).toBe(false);});
+  it("caps the queue",()=>{const q=new EventQueue(2,0);q.push({type:"file_saved"},1);q.push({type:"task_started"},2);q.push({type:"test_failed"},3);expect(q.length).toBe(2);});
+  it("does not repeat dialogue during cooldown",()=>{const d=new DialogueSelector();expect(d.select("happy",1_000,500)).toBe("喵！");expect(d.select("happy",1_100,500)).toBe("成功了。");expect(d.select("happy",1_200,500)).toBeUndefined();});
+  it("tracks cooldown timestamps",()=>{const c=setCooldown({},"feed",1000,1000);expect(isCooldownReady(c,"feed",1500)).toBe(false);expect(isCooldownReady(c,"feed",2000)).toBe(true);});
+  it("caps offline decay",()=>{const next=applyOfflineDecay(DEFAULT_STATS,10_000);expect(next.energy).toBe(DEFAULT_STATS.energy-12);expect(next.satiety).toBe(DEFAULT_STATS.satiety-15);});
+  it("falls back when animation is absent",()=>expect(resolveAnimation("missing").id).toBe("idle"));
+  it("resolves click and double click conflict",()=>{const c=new ClickCoordinator();expect(c.register(1000)).toBe("pending");expect(c.register(1100)).toBe("double");expect(c.flush(1400)).toBe("pending");});
+  it("limits heixiu clones",()=>{const result=activateHeixiu({...DEFAULT_STATS,spiritPower:100},99,2,false);expect(result?.clones).toBe(2);expect(activateHeixiu(DEFAULT_STATS,3,3,true)).toBeNull();});
+  it("spends and restores spirit power",()=>{expect(spendSpirit({...DEFAULT_STATS,spiritPower:10},11)).toBeNull();const used=spendSpirit(DEFAULT_STATS,20)!;expect(recoverSpirit(used,10).spiritPower).toBeGreaterThan(used.spiritPower);});
+});

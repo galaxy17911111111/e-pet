@@ -1,0 +1,2 @@
+import { describe,expect,it } from "vitest";import { migrateData,CURRENT_SCHEMA_VERSION } from "../../src/main/persistence/migrations";
+describe("migration",()=>{it("fills defaults without losing old stats",()=>{const value=migrateData({schemaVersion:1,stats:{trust:88}});expect(value.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);expect(value.stats.trust).toBe(88);expect(value.stats.energy).toBeTypeOf("number");});it("recovers corrupt data",()=>expect(migrateData("bad").settings.eventPort).toBe(17321));});

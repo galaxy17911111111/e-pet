@@ -1,0 +1,4 @@
+import type { AnimationManifest } from "../../shared/types";
+const hitAreas:NonNullable<AnimationManifest["hitAreas"]>=[{id:"head",polygon:[[88,70],[192,70],[210,155],[70,155]]},{id:"body",polygon:[[68,130],[210,130],[220,235],[55,235]]},{id:"tail",polygon:[[190,140],[270,100],[270,220],[185,210]]}];
+export const manifests:Record<string,AnimationManifest>=Object.fromEntries(["idle","blink","sit","walk","run","jump","fall","sleep","wake","curious","follow_cursor","eat","happy","annoyed","angry","scared","surprised","dragged","portal_enter","portal_exit","metal_control","heixiu_split","codex_observe","codex_thinking","error_observe","celebrate","hidden"].map((id)=>[id,{id,source:"placeholder",frameRate:60,loop:["idle","walk","sleep","follow_cursor","codex_observe","codex_thinking","error_observe"].includes(id),anchor:{x:0.5,y:1},hitAreas}]));
+export const resolveAnimation=(id:string):AnimationManifest=>manifests[id]??manifests.idle!;

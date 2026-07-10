@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext", "strict": true,
+    "outDir": "dist", "rootDir": "src", "sourceMap": true, "esModuleInterop": true, "resolveJsonModule": true,
+    "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true, "skipLibCheck": true, "types": ["node", "electron"]
+  },
+  "include": ["src/main/**/*.ts", "src/preload/**/*", "src/shared/**/*.ts", "src/pet-core/**/*.ts"],
+  "exclude": ["src/renderer"]
+}
